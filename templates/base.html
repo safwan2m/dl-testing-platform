@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TestPlatform{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{{ url_for('index') }}" class="nav-brand">TestPlatform</a>
+  <div class="nav-links">
+    <a href="{{ url_for('test_setup') }}">Take Test</a>
+    <a href="{{ url_for('list_questions') }}">Browse</a>
+    <a href="{{ url_for('input_question') }}">Add Questions</a>
+  </div>
+</nav>
+
+{% block timer_bar %}{% endblock %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

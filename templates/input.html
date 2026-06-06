@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Add Question – TestPlatform{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:620px;">
+  <div class="page-header">
+    <h1>Add a Question</h1>
+    <p>Expand the question bank with new MCQ or fill-in-the-blank items.</p>
+  </div>
+
+  {% if message %}
+  <div class="alert alert-success">{{ message }}</div>
+  {% endif %}
+
+  <div class="card">
+    <form method="post" action="{{ url_for('input_question') }}">
+
+      <div class="form-group">
+        <label class="form-label" for="topic">Topic</label>
+        <input list="topic-list" id="topic" name="topic" class="form-control"
+               placeholder="e.g. Transformer Models" required autocomplete="off">
+        <datalist id="topic-list">
+          {% for t in existing_topics %}
+          <option value="{{ t }}">
+          {% endfor %}
+        </datalist>
+        <div class="form-hint">Type or select an existing topic.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Question type</label>
+        <div style="display:flex; gap:1.5rem;">
+          <label style="display:flex; align-items:center; gap:.4rem; cursor:pointer;">
+            <input type="radio" name="type" value="mcq" checked> MCQ
+          </label>
+          <label style="display:flex; align-items:center; gap:.4rem; cursor:pointer;">
+            <input type="radio" name="type" value="fill"> Fill-in-the-blank
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="question_text">Question text</label>
+        <textarea id="question_text" name="question_text" class="form-control"
+                  rows="3" placeholder="Enter the question…" required
+                  style="resize:vertical;"></textarea>
+        <div class="form-hint">
+          For fill-in-the-blank, use ________ to mark the blank.
+        </div>
+      </div>
+
+      <div id="mcq-options" class="form-group">
+        <label class="form-label">Answer options</label>
+        <div class="options-grid">
+          <div>
+            <label class="form-label" for="optA" style="font-weight:400; color:var(--primary);">A</label>
+            <input type="text" id="optA" name="option_A" class="form-control" placeholder="Option A">
+          </div>
+          <div>
+            <label class="form-label" for="optB" style="font-weight:400; color:var(--primary);">B</label>
+            <input type="text" id="optB" name="option_B" class="form-control" placeholder="Option B">
+          </div>
+          <div>
+            <label class="form-label" for="optC" style="font-weight:400; color:var(--primary);">C</label>
+            <input type="text" id="optC" name="option_C" class="form-control" placeholder="Option C">
+          </div>
+          <div>
+            <label class="form-label" for="optD" style="font-weight:400; color:var(--primary);">D</label>
+            <input type="text" id="optD" name="option_D" class="form-control" placeholder="Option D">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="correct_answer">Correct answer</label>
+        <input type="text" id="correct_answer" name="correct_answer" class="form-control"
+               placeholder="e.g.  B  (for MCQ) or the exact phrase (for fill)" required>
+        <div class="form-hint">
+          MCQ: enter the letter (A/B/C/D). Fill-in-the-blank: enter the exact expected answer.
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Save Question</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

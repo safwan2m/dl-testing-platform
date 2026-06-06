@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Browse Questions – TestPlatform{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+  <div class="page-header">
+    <h1>Browse Questions</h1>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <select name="topic" class="form-control" onchange="this.form.submit()">
+      <option value="">All topics</option>
+      {% for t in topics %}
+      <option value="{{ t }}" {{ 'selected' if selected_topic == t }}>{{ t }}</option>
+      {% endfor %}
+    </select>
+    <select name="type" class="form-control" onchange="this.form.submit()">
+      <option value="">All types</option>
+      <option value="mcq"  {{ 'selected' if selected_type == 'mcq' }}>MCQ</option>
+      <option value="fill" {{ 'selected' if selected_type == 'fill' }}>Fill-in-the-blank</option>
+    </select>
+    {% if selected_topic or selected_type %}
+    <a href="{{ url_for('list_questions') }}" class="btn btn-outline">Clear</a>
+    {% endif %}
+  </form>
+
+  <div class="questions-count">{{ questions | length }} question(s)</div>
+
+  {% for q in questions %}
+  <div class="browse-card">
+    <div class="browse-meta">
+      <span class="q-badge {{ q.type }}">{{ 'MCQ' if q.type == 'mcq' else 'Fill' }}</span>
+      <span style="font-size:.8rem; color:var(--muted);">{{ q.topic }}</span>
+      <span style="font-size:.75rem; color:var(--border); margin-left:auto;">#{{ q.id }}</span>
+    </div>
+    <p class="browse-q">{{ q.question_text }}</p>
+    {% if q.type == 'mcq' and q.options %}
+    <div class="browse-opts">
+      {% for letter, text in q.options.items() %}
+      <span style="margin-right:.75rem;
+        {% if letter == q.correct_answer %}color:var(--success);font-weight:700;{% endif %}">
+        {{ letter }}. {{ text }}
+        {% if letter == q.correct_answer %}✓{% endif %}
+      </span>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="browse-ans">Answer: {{ q.correct_answer }}</div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card" style="text-align:center; color:var(--muted); padding:2rem;">
+    No questions match the current filter.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

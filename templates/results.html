@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Results – TestPlatform{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <div class="score-banner">
+    {% set pct = (score / total * 100) | round(1) if total else 0 %}
+    <div class="score-frac {% if pct >= 70 %}high{% elif pct >= 50 %}mid{% else %}low{% endif %}">
+      {{ score }}/{{ total }}
+    </div>
+    <div class="score-pct">{{ pct }}%</div>
+    <div class="score-meta">
+      Topic: <strong>{{ topic }}</strong> &nbsp;·&nbsp;
+      Time taken: <strong>
+        {% set m = elapsed // 60 %}{% set s = elapsed % 60 %}
+        {{ "%02d:%02d" | format(m, s) }}
+      </strong>
+      {% if is_late %}
+      &nbsp;<span style="background:#fef3c7;color:#92400e;padding:.15rem .5rem;border-radius:4px;font-size:.78rem;font-weight:700;">LATE</span>
+      {% endif %}
+    </div>
+    <div style="margin-top:1.25rem; display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap;">
+      <a href="{{ url_for('test_setup') }}" class="btn btn-primary">Take Another Test</a>
+      <a href="{{ url_for('index') }}" class="btn btn-outline">Home</a>
+    </div>
+  </div>
+
+  <h2 style="font-size:1.05rem; font-weight:700; color:var(--muted); text-transform:uppercase;
+             letter-spacing:.5px; margin-bottom:1rem;">
+    Question Review
+  </h2>
+
+  {% for r in results %}
+  {% set q = r.question %}
+  <div class="result-card {{ 'correct' if r.is_correct else 'incorrect' }}">
+    <div class="result-header">
+      <span class="r-icon">{{ '✅' if r.is_correct else '❌' }}</span>
+      <span class="r-qnum">Q{{ loop.index }}</span>
+      <span class="q-badge {{ q.type }}" style="font-size:.65rem;">
+        {{ 'MCQ' if q.type == 'mcq' else 'Fill' }}
+      </span>
+    </div>
+
+    <p class="r-text">{{ q.question_text }}</p>
+
+    {% if q.type == 'mcq' and q.options %}
+    <div class="options" style="margin-top:.6rem; pointer-events:none;">
+      {% for letter, text in q.options.items() %}
+      <div class="option-label
+        {% if letter == r.correct_answer %}selected{% endif %}"
+        style="{% if letter == r.correct_answer %}background:#dcfce7;border-color:var(--success);
+               {% elif letter == r.user_answer and not r.is_correct %}background:#fee2e2;border-color:var(--danger);
+               {% endif %}">
+        <span class="opt-key" style="{% if letter == r.correct_answer %}color:var(--success);
+          {% elif letter == r.user_answer and not r.is_correct %}color:var(--danger);{% endif %}">
+          {{ letter }}
+        </span>
+        <span>{{ text }}</span>
+        {% if letter == r.correct_answer %}&nbsp;<strong style="color:var(--success); font-size:.8rem;">✓ correct</strong>{% endif %}
+        {% if letter == r.user_answer and not r.is_correct %}&nbsp;<strong style="color:var(--danger); font-size:.8rem;">✗ your answer</strong>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="result-answers">
+      <div class="ans-item">
+        <span class="ans-label">Your answer:</span>
+        {% if r.user_answer %}
+          <span class="{{ 'ans-user-ok' if r.is_correct else 'ans-user-bad' }}">{{ r.user_answer }}</span>
+        {% else %}
+          <span class="ans-blank">(blank)</span>
+        {% endif %}
+      </div>
+      {% if not r.is_correct %}
+      <div class="ans-item">
+        <span class="ans-label">Correct:</span>
+        <span class="ans-correct">{{ r.correct_answer }}</span>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <div style="text-align:center; margin-top:1.5rem; padding-bottom:2rem;">
+    <a href="{{ url_for('test_setup') }}" class="btn btn-primary">Take Another Test</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Test – {{ topic }}{% endblock %}
+
+{% block timer_bar %}
+<div id="timer-bar" class="timer-bar">
+  <span class="t-topic">{{ topic }}</span>
+  <span class="t-time" id="timer-display">
+    {{ "%02d"|format(remaining_seconds // 60) }}:{{ "%02d"|format(remaining_seconds % 60) }}
+  </span>
+  <span class="t-count">{{ total }} questions</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <form id="test-form" method="post"
+        action="{{ url_for('submit_test', session_id=session_id) }}">
+
+    {% for q in questions %}
+    <div class="question-card" id="qc{{ loop.index }}">
+      <div class="question-header">
+        <span class="q-num">Q{{ loop.index }}</span>
+        <span class="q-badge {{ q.type }}">
+          {{ 'MCQ' if q.type == 'mcq' else 'Fill' }}
+        </span>
+      </div>
+
+      <p class="question-text">{{ q.question_text }}</p>
+
+      {% if q.type == 'mcq' and q.options %}
+      <div class="options">
+        {% for letter, text in q.options.items() %}
+        <label class="option-label">
+          <input type="radio" name="answer_{{ q.id }}" value="{{ letter }}">
+          <span class="opt-key">{{ letter }}</span>
+          <span>{{ text }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="fill-wrap">
+        <input type="text" name="answer_{{ q.id }}" class="fill-input"
+               placeholder="Type your answer…" autocomplete="off" autocorrect="off"
+               spellcheck="false">
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="submit-section">
+      <span id="unanswered-warn" class="unanswered-warn"></span>
+      <button type="button" onclick="confirmSubmit()" class="btn btn-primary btn-large">
+        Submit Test
+      </button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>startTimer({{ remaining_seconds }});</script>
+{% endblock %}

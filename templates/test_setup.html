@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Set Up Test – TestPlatform{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:560px;">
+  <div class="page-header">
+    <h1>Configure Test</h1>
+    <p>Choose a topic, filter question type, and set a time limit.</p>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+
+  <div class="card">
+    <form method="post" action="{{ url_for('test_setup') }}">
+
+      <div class="form-group">
+        <label class="form-label" for="topic">Topic</label>
+        <select name="topic" id="topic" class="form-control" required>
+          {% for topic, counts in topic_counts.items() %}
+          <option value="{{ topic }}" {% if request.args.get('topic') == topic %}selected{% endif %}>
+            {{ topic }} ({{ counts.total }} questions)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Question type</label>
+        <select name="qtype_filter" class="form-control">
+          <option value="all">All types</option>
+          <option value="mcq">MCQ only</option>
+          <option value="fill">Fill-in-the-blank only</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="num_questions">Number of questions</label>
+        <input type="number" id="num_questions" name="num_questions"
+               class="form-control" min="1" max="150" value="20" required>
+        <div class="form-hint">Questions are selected randomly from the chosen topic.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="time_limit">Time limit (minutes)</label>
+        <input type="number" id="time_limit" name="time_limit"
+               class="form-control" min="1" max="180" value="30" required>
+        <div class="form-hint">The test auto-submits when time runs out.</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">
+        Start Test →
+      </button>
+    </form>
+  </div>
+
+  <div style="margin-top:1.5rem;">
+    <h3 style="font-size:0.95rem; font-weight:700; color:var(--muted); margin-bottom:0.75rem;">
+      Available questions by topic
+    </h3>
+    {% for topic, counts in topic_counts.items() %}
+    <div style="display:flex; justify-content:space-between; padding:0.4rem 0; border-bottom:1px solid var(--border); font-size:0.875rem;">
+      <span>{{ topic }}</span>
+      <span style="color:var(--muted);">
+        {{ counts.mcq }} MCQ &nbsp;·&nbsp; {{ counts.fill }} Fill &nbsp;·&nbsp;
+        <strong>{{ counts.total }}</strong> total
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

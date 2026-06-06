@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}TestPlatform – Home{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="hero">
+    <h1>Self-Study Test Platform</h1>
+    <p>Pick a topic, set a timer, and test yourself.</p>
+    <a href="{{ url_for('test_setup') }}" class="btn btn-primary btn-large" style="margin-top:1rem;">
+      Start a Test
+    </a>
+  </div>
+
+  {% if topics %}
+  <h2 style="font-size:1.1rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:.5rem;">
+    Available Topics
+  </h2>
+  <div class="topic-grid">
+    {% for topic, counts in topics.items() %}
+    <div class="topic-card">
+      <h3>{{ topic }}</h3>
+      <div class="topic-stats">
+        {% if counts.mcq %}
+        <span class="stat-badge q-badge mcq">{{ counts.mcq }} MCQ</span>
+        {% endif %}
+        {% if counts.fill %}
+        <span class="stat-badge q-badge fill">{{ counts.fill }} Fill</span>
+        {% endif %}
+        <span class="stat-badge">{{ counts.mcq + counts.fill }} total</span>
+      </div>
+      <a href="{{ url_for('test_setup') }}?topic={{ topic | urlencode }}" class="btn btn-primary" style="width:100%;">
+        Start Test
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card" style="text-align:center; color:var(--muted); padding:3rem;">
+    No questions yet. <a href="{{ url_for('input_question') }}">Add some</a> to get started.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
